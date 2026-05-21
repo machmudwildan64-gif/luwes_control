@@ -1,0 +1,180 @@
+{% extends 'base_admin.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Ringkasan aktivitas Luwes Trans & RentCar{% endblock %}
+
+{% block extra_style %}
+.chart-container{position:relative;height:240px;}
+{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="row g-3 mb-4">
+  {% set cards = [
+    ('Total Armada',    total_armada,           'bi-car-front',      '#dbeafe','#1d4ed8'),
+    ('Armada Tersedia', armada_tersedia,         'bi-check-circle',   '#d1fae5','#059669'),
+    ('Sedang Disewa',   armada_disewa,           'bi-clock-history',  '#fef3c7','#d97706'),
+    ('Total Pelanggan', total_pelanggan,         'bi-people',         '#ede9fe','#7c3aed'),
+    ('Booking Bulan Ini', booking_bulan,         'bi-calendar3',      '#dbeafe','#1d4ed8'),
+    ('Menunggu Konfirmasi', menunggu_konfirmasi, 'bi-hourglass-split','#fef3c7','#d97706'),
+    ('Menunggu Bayar',  menunggu_bayar,          'bi-cash',           '#fee2e2','#dc2626'),
+  ] %}
+  {% for label, val, icon, bg, clr in cards %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="stat-label mb-2">{{ label }}</div>
+          <div class="stat-value">{{ val }}</div>
+        </div>
+        <div class="stat-icon" style="background:{{ bg }};color:{{ clr }};">
+          <i class="bi {{ icon }}"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="stat-label mb-2">Pendapatan Bulan Ini</div>
+          <div class="stat-value" style="font-size:1.1rem;">{{ pendapatan_bulan|rupiah }}</div>
+        </div>
+        <div class="stat-icon" style="background:#d1fae5;color:#059669;">
+          <i class="bi bi-currency-dollar"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GRAFIK + BOOKING TERBARU -->
+<div class="row g-3">
+  <!-- GRAFIK BOOKING -->
+  <div class="col-lg-7">
+    <div class="admin-card h-100">
+      <div class="admin-card-header">
+        <span class="admin-card-header-title">Booking 6 Bulan Terakhir</span>
+      </div>
+      <div class="admin-card-body">
+        <div class="chart-container">
+          <canvas id="chartBooking"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS ARMADA -->
+  <div class="col-lg-5">
+    <div class="admin-card h-100">
+      <div class="admin-card-header">
+        <span class="admin-card-header-title">Status Armada</span>
+        <a href="{{ url_for('admin.armada') }}" class="btn btn-sm btn-outline-primary" style="font-size:.75rem;">Kelola</a>
+      </div>
+      <div class="admin-card-body">
+        <canvas id="chartArmada" style="max-height:200px;"></canvas>
+        <div class="d-flex justify-content-center gap-4 mt-3" style="font-size:.8rem;">
+          <div class="d-flex align-items-center gap-1"><span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;"></span> Tersedia ({{ armada_tersedia }})</div>
+          <div class="d-flex align-items-center gap-1"><span style="width:10px;height:10px;border-radius:50%;background:#3b82f6;display:inline-block;"></span> Disewa ({{ armada_disewa }})</div>
+          <div class="d-flex align-items-center gap-1"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;"></span> Lainnya ({{ total_armada - armada_tersedia - armada_disewa }})</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKING TERBARU -->
+  <div class="col-12">
+    <div class="admin-table">
+      <div class="admin-card-header">
+        <span class="admin-card-header-title">Booking Terbaru</span>
+        <a href="{{ url_for('admin.pemesanan') }}" class="btn btn-sm btn-outline-primary" style="font-size:.75rem;">Lihat Semua</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Kode Booking</th>
+              <th>Pelanggan</th>
+              <th>Kendaraan</th>
+              <th>Tgl Mulai</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in booking_terbaru %}
+            <tr>
+              <td><code style="font-size:.8rem;">{{ b.kode_booking }}</code></td>
+              <td>
+                <div class="fw-600 small">{{ b.pelanggan.nama_lengkap }}</div>
+                <div class="text-muted" style="font-size:.75rem;">{{ b.pelanggan.no_telepon }}</div>
+              </td>
+              <td class="small">{{ b.armada.nama_mobil }}</td>
+              <td class="small">{{ b.tgl_mulai|tgl_id }}</td>
+              <td class="small fw-600">{{ b.total_biaya|rupiah }}</td>
+              <td>
+                <span class="badge badge-{{ b.status }} px-2 py-1 rounded-pill" style="font-size:.7rem;">
+                  {{ b.status|replace('_',' ')|title }}
+                </span>
+              </td>
+              <td>
+                <a href="{{ url_for('admin.detail_pemesanan', id=b.id) }}"
+                   class="btn btn-sm btn-outline-primary" style="font-size:.75rem;">Detail</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">Belum ada booking</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const gData = {{ grafik_data | tojson }};
+new Chart(document.getElementById('chartBooking'), {
+  type: 'bar',
+  data: {
+    labels: gData.map(d => d.bulan),
+    datasets: [{
+      label: 'Jumlah Booking',
+      data: gData.map(d => d.total),
+      backgroundColor: 'rgba(26,58,107,.75)',
+      borderRadius: 6, borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: '#f3f4f6' } },
+      x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartArmada'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Tersedia', 'Disewa', 'Lainnya'],
+    datasets: [{
+      data: [{{ armada_tersedia }}, {{ armada_disewa }}, {{ total_armada - armada_tersedia - armada_disewa }}],
+      backgroundColor: ['#10b981', '#3b82f6', '#f59e0b'],
+      borderWidth: 2, borderColor: '#fff',
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: false } },
+    cutout: '65%'
+  }
+});
+</script>
+{% endblock %}

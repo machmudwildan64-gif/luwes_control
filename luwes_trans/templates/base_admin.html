@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} — Admin Luwes Trans</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sidebar-w:240px; --primary:#1a3a6b; --accent:#e8a020;
+      --sidebar-bg:#0f1e3c; --sidebar-hover:rgba(255,255,255,.07);
+      --sidebar-active:rgba(232,160,32,.15);
+    }
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:#f0f2f5; margin:0; }
+    .sidebar { position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--sidebar-bg);display:flex;flex-direction:column;z-index:1040;transition:transform .3s; }
+    .sidebar-brand { padding:1.25rem 1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.08); }
+    .sidebar-brand-name { font-size:.95rem;font-weight:700;color:#fff;line-height:1.2; }
+    .sidebar-brand-sub  { font-size:.68rem;color:rgba(255,255,255,.4);letter-spacing:.5px; }
+    .sidebar-nav { flex:1;overflow-y:auto;padding:.75rem 0; }
+    .sidebar-label { font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.3);padding:1rem 1.25rem .35rem; }
+    .sidebar-link { display:flex;align-items:center;gap:10px;padding:.6rem 1.25rem;color:rgba(255,255,255,.65);text-decoration:none;font-size:.855rem;font-weight:500;transition:all .15s; }
+    .sidebar-link:hover { background:var(--sidebar-hover);color:#fff; }
+    .sidebar-link.active { background:var(--sidebar-active);color:var(--accent);border-right:3px solid var(--accent); }
+    .sidebar-link .bi { font-size:1rem;width:18px;flex-shrink:0; }
+    .sidebar-footer { padding:1rem 1.25rem;border-top:1px solid rgba(255,255,255,.08); }
+    .sidebar-avatar { width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--sidebar-bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;flex-shrink:0; }
+    .sidebar-user-name { font-size:.8rem;font-weight:600;color:#fff; }
+    .sidebar-user-role { font-size:.68rem;color:rgba(255,255,255,.4); }
+    .main-content { margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column; }
+    .topbar { background:#fff;border-bottom:1px solid #e5e7eb;padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100; }
+    .topbar-title { font-size:1rem;font-weight:700;color:var(--primary); }
+    .topbar-subtitle { font-size:.75rem;color:#6b7280; }
+    .page-content { padding:1.5rem;flex:1; }
+    .stat-card { background:#fff;border-radius:12px;padding:1.25rem;border:1px solid #e5e7eb; }
+    .stat-icon { width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0; }
+    .stat-value { font-size:1.6rem;font-weight:700;color:#111827;line-height:1; }
+    .stat-label { font-size:.75rem;color:#6b7280;font-weight:500; }
+    .admin-table { background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden; }
+    .admin-table .table { margin:0;font-size:.855rem; }
+    .admin-table .table thead th { background:#f8fafc;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6b7280;border-bottom:1px solid #e5e7eb;padding:.85rem 1rem; }
+    .admin-table .table tbody td { padding:.85rem 1rem;vertical-align:middle;border-color:#f3f4f6; }
+    .admin-table .table tbody tr:hover { background:#fafbfc; }
+    .admin-card { background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden; }
+    .admin-card-header { padding:1rem 1.25rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between; }
+    .admin-card-header-title { font-size:.9rem;font-weight:700;color:#111827; }
+    .admin-card-body { padding:1.25rem; }
+    .badge-menunggu     { background:#fef3c7;color:#92400e; }
+    .badge-dikonfirmasi { background:#dbeafe;color:#1e40af; }
+    .badge-dp_dibayar   { background:#ede9fe;color:#5b21b6; }
+    .badge-aktif        { background:#d1fae5;color:#065f46; }
+    .badge-selesai      { background:#f3f4f6;color:#374151; }
+    .badge-dibatalkan, .badge-ditolak { background:#fee2e2;color:#991b1b; }
+    .badge-tersedia     { background:#d1fae5;color:#065f46; }
+    .badge-disewa       { background:#dbeafe;color:#1e40af; }
+    .badge-perawatan    { background:#fef3c7;color:#92400e; }
+    .badge-nonaktif     { background:#f3f4f6;color:#6b7280; }
+    .flash-admin { position:fixed;top:16px;right:16px;z-index:9999;min-width:280px;max-width:400px; }
+    .sidebar-overlay { display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1039; }
+    @media (max-width:991px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.show { transform:translateX(0); }
+      .sidebar-overlay.show { display:block; }
+      .main-content { margin-left:0; }
+    }
+    {% block extra_style %}{% endblock %}
+  </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="d-flex align-items-center gap-2">
+      <div style="width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-car-front-fill" style="color:#0f1e3c;font-size:15px;"></i>
+      </div>
+      <div>
+        <div class="sidebar-brand-name">Luwes Trans</div>
+        <div class="sidebar-brand-sub">Admin Panel</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-label">Utama</div>
+    <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.dashboard' }}">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+    <div class="sidebar-label">Transaksi</div>
+    <a href="{{ url_for('admin.pemesanan') }}" class="sidebar-link {{ 'active' if request.endpoint in ['admin.pemesanan','admin.detail_pemesanan'] }}">
+      <i class="bi bi-calendar-check"></i> Pemesanan
+    </a>
+    <a href="{{ url_for('admin.keuangan') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.keuangan' }}">
+      <i class="bi bi-cash-stack"></i> Keuangan
+    </a>
+    <a href="{{ url_for('admin.laporan') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.laporan' }}">
+      <i class="bi bi-bar-chart-line"></i> Laporan
+    </a>
+    <div class="sidebar-label">Data Master</div>
+    <a href="{{ url_for('admin.armada') }}" class="sidebar-link {{ 'active' if request.endpoint in ['admin.armada','admin.tambah_armada','admin.edit_armada'] }}">
+      <i class="bi bi-car-front"></i> Armada
+    </a>
+    <a href="{{ url_for('admin.pelanggan') }}" class="sidebar-link {{ 'active' if request.endpoint in ['admin.pelanggan','admin.detail_pelanggan'] }}">
+      <i class="bi bi-people"></i> Pelanggan
+    </a>
+    <a href="{{ url_for('admin.testimoni') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.testimoni' }}">
+      <i class="bi bi-star"></i> Testimoni
+    </a>
+    <div class="sidebar-label">Pengaturan</div>
+    <a href="{{ url_for('admin.pengaturan') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.pengaturan' }}">
+      <i class="bi bi-gear"></i> Pengaturan Usaha
+    </a>
+    <a href="{{ url_for('admin.ganti_password') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin.ganti_password' }}">
+      <i class="bi bi-key"></i> Ganti Password
+    </a>
+    <div class="sidebar-label">Akses Cepat</div>
+    <a href="{{ url_for('public.index') }}" target="_blank" class="sidebar-link">
+      <i class="bi bi-box-arrow-up-right"></i> Lihat Website
+    </a>
+    <a href="{{ url_for('admin.logout') }}" class="sidebar-link">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2">
+      <div class="sidebar-avatar">{{ current_user.nama[:2].upper() if current_user.is_authenticated else 'AD' }}</div>
+      <div>
+        <div class="sidebar-user-name">{{ current_user.nama if current_user.is_authenticated else 'Admin' }}</div>
+        <div class="sidebar-user-role">{{ current_user.role|title if current_user.is_authenticated else '' }}</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-light d-lg-none" onclick="toggleSidebar()">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <div>
+        <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+        <div class="topbar-subtitle">{% block page_subtitle %}{% endblock %}</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="text-muted small d-none d-sm-block"><i class="bi bi-clock me-1"></i><span id="jamSekarang"></span></span>
+      <a href="{{ url_for('admin.logout') }}" class="btn btn-sm btn-outline-danger"><i class="bi bi-box-arrow-left me-1"></i>Logout</a>
+    </div>
+  </div>
+
+  <div class="flash-admin">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show shadow-sm" role="alert" style="font-size:.85rem;">
+        {{ msg|safe }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <div class="page-content">{% block content %}{% endblock %}</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('show');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+setInterval(() => {
+  const el = document.getElementById('jamSekarang');
+  if (el) el.textContent = new Date().toLocaleTimeString('id-ID');
+}, 1000);
+</script>
+{% block extra_script %}{% endblock %}
+</body>
+</html>

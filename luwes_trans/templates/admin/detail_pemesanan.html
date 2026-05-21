@@ -1,0 +1,241 @@
+{% extends 'base_admin.html' %}
+{% block title %}Detail Pemesanan{% endblock %}
+{% block page_title %}Detail Pemesanan{% endblock %}
+{% block page_subtitle %}{{ pesan.kode_booking }}{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 mb-4">
+  <a href="{{ url_for('admin.pemesanan') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Kembali
+  </a>
+  <a href="{{ url_for('admin.surat_perjanjian', id=pesan.id) }}" target="_blank"
+     class="btn btn-sm btn-outline-primary">
+    <i class="bi bi-printer me-1"></i>Cetak Surat Perjanjian
+  </a>
+</div>
+
+<div class="row g-3">
+  <!-- DETAIL BOOKING -->
+  <div class="col-lg-8">
+    <div class="admin-card mb-3">
+      <div class="admin-card-header">
+        <span class="admin-card-header-title">Informasi Pemesanan</span>
+        <span class="badge badge-{{ pesan.status }} px-3 py-2 rounded-pill">
+          {{ pesan.status|replace('_',' ')|title }}
+        </span>
+      </div>
+      <div class="admin-card-body">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Kode Booking</div>
+            <div class="fw-bold"><code>{{ pesan.kode_booking }}</code></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Tanggal Pesan</div>
+            <div class="fw-semibold small">{{ pesan.tgl_pesan|tgl_id }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Kendaraan</div>
+            <div class="fw-semibold">{{ pesan.armada.nama_mobil }}</div>
+            <div class="text-muted small">{{ pesan.armada.plat_nomor }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Jenis Sewa</div>
+            <div class="fw-semibold">{{ pesan.jenis_sewa|replace('_',' ')|title }}</div>
+          </div>
+          <div class="col-sm-4">
+            <div class="text-muted small mb-1">Tanggal Mulai</div>
+            <div class="fw-semibold">{{ pesan.tgl_mulai|tgl_id }}</div>
+          </div>
+          <div class="col-sm-4">
+            <div class="text-muted small mb-1">Tanggal Selesai</div>
+            <div class="fw-semibold">{{ pesan.tgl_selesai|tgl_id }}</div>
+          </div>
+          <div class="col-sm-4">
+            <div class="text-muted small mb-1">Durasi</div>
+            <div class="fw-semibold">{{ pesan.durasi_hari }} hari</div>
+          </div>
+          {% if pesan.lokasi_antar %}
+          <div class="col-12">
+            <div class="text-muted small mb-1">Lokasi Antar</div>
+            <div class="fw-semibold small">{{ pesan.lokasi_antar }}</div>
+          </div>
+          {% endif %}
+          {% if pesan.catatan_pelanggan %}
+          <div class="col-12">
+            <div class="text-muted small mb-1">Catatan Pelanggan</div>
+            <div class="small p-2 rounded-2" style="background:#f8fafc;">{{ pesan.catatan_pelanggan }}</div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- BIAYA -->
+        <hr class="my-3">
+        <div class="row g-2">
+          <div class="col-sm-4">
+            <div class="p-3 rounded-3 text-center" style="background:#f8fafc;">
+              <div class="text-muted small">Total Biaya</div>
+              <div class="fw-bold" style="color:#1a3a6b;">{{ pesan.total_biaya|rupiah }}</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 rounded-3 text-center" style="background:#f0fdf4;">
+              <div class="text-muted small">DP</div>
+              <div class="fw-bold text-success">{{ pesan.dp_amount|rupiah }}</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 rounded-3 text-center" style="background:#fef3c7;">
+              <div class="text-muted small">Sisa Bayar</div>
+              <div class="fw-bold" style="color:#d97706;">{{ pesan.sisa_bayar|rupiah }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DATA PELANGGAN -->
+    <div class="admin-card mb-3">
+      <div class="admin-card-header">
+        <span class="admin-card-header-title">Data Pelanggan</span>
+        <a href="{{ url_for('admin.detail_pelanggan', id=pesan.pelanggan.id) }}"
+           class="btn btn-sm btn-outline-primary" style="font-size:.75rem;">Profil Lengkap</a>
+      </div>
+      <div class="admin-card-body">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Nama Lengkap</div>
+            <div class="fw-semibold">{{ pesan.pelanggan.nama_lengkap }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">NIK</div>
+            <div class="fw-semibold">{{ pesan.pelanggan.nik }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Telepon</div>
+            <div class="fw-semibold">{{ pesan.pelanggan.no_telepon }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">SIM</div>
+            <div class="fw-semibold">SIM {{ pesan.pelanggan.jenis_sim }}</div>
+          </div>
+          <!-- KTP & SIM -->
+          <div class="col-sm-6">
+            <div class="text-muted small mb-2">Foto KTP</div>
+            {% if pesan.pelanggan.foto_ktp %}
+            <a href="{{ url_for('admin.serve_upload', filename=pesan.pelanggan.foto_ktp) }}" target="_blank">
+              <img src="{{ url_for('admin.serve_upload', filename=pesan.pelanggan.foto_ktp) }}"
+                   class="rounded-2" style="max-width:100%;max-height:120px;object-fit:cover;border:1px solid #e5e7eb;">
+            </a>
+            {% else %}<span class="text-muted small">Belum diupload</span>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-2">Foto SIM</div>
+            {% if pesan.pelanggan.foto_sim %}
+            <a href="{{ url_for('admin.serve_upload', filename=pesan.pelanggan.foto_sim) }}" target="_blank">
+              <img src="{{ url_for('admin.serve_upload', filename=pesan.pelanggan.foto_sim) }}"
+                   class="rounded-2" style="max-width:100%;max-height:120px;object-fit:cover;border:1px solid #e5e7eb;">
+            </a>
+            {% else %}<span class="text-muted small">Belum diupload</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIWAYAT PEMBAYARAN -->
+    {% if bayar %}
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <span class="admin-card-header-title">Riwayat Pembayaran</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0" style="font-size:.83rem;">
+          <thead>
+            <tr class="table-light">
+              <th class="px-3 py-2">Jenis</th><th>Jumlah</th><th>Metode</th>
+              <th>Tgl Bayar</th><th>Bukti</th><th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bayar %}
+            <tr>
+              <td class="px-3">{{ b.jenis_bayar|title }}</td>
+              <td class="fw-semibold">{{ b.jumlah|rupiah }}</td>
+              <td>{{ b.metode|replace('_',' ')|title }}</td>
+              <td>{{ b.tgl_bayar|tgl_id }}</td>
+              <td>
+                {% if b.bukti_transfer %}
+                <a href="{{ url_for('admin.serve_upload', filename=b.bukti_transfer) }}" target="_blank"
+                   class="btn btn-xs btn-outline-secondary" style="font-size:.7rem;padding:2px 8px;">Lihat</a>
+                {% else %}<span class="text-muted">-</span>{% endif %}
+              </td>
+              <td>
+                <span class="badge badge-{{ b.status }} px-2 py-1 rounded-pill" style="font-size:.7rem;">
+                  {{ b.status|title }}
+                </span>
+              </td>
+              <td>
+                {% if b.status == 'menunggu' %}
+                <form method="POST" action="{{ url_for('admin.konfirmasi_bayar', id=b.id) }}" class="d-inline">
+                  <input type="hidden" name="aksi" value="konfirmasi">
+                  <button type="submit" class="btn btn-xs btn-success" style="font-size:.7rem;padding:2px 8px;"
+                          onclick="return confirm('Konfirmasi pembayaran ini?')">OK</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.konfirmasi_bayar', id=b.id) }}" class="d-inline">
+                  <input type="hidden" name="aksi" value="tolak">
+                  <button type="submit" class="btn btn-xs btn-danger" style="font-size:.7rem;padding:2px 8px;"
+                          onclick="return confirm('Tolak pembayaran ini?')">Tolak</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- PANEL AKSI ADMIN -->
+  <div class="col-lg-4">
+    <div class="admin-card sticky-top" style="top:80px;">
+      <div class="admin-card-header">
+        <span class="admin-card-header-title">Aksi Admin</span>
+      </div>
+      <div class="admin-card-body">
+        <form method="POST" action="{{ url_for('admin.ubah_status_pemesanan', id=pesan.id) }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Ubah Status</label>
+            <select name="status" class="form-select form-select-sm">
+              {% for s in ['dikonfirmasi','aktif','selesai','dibatalkan','ditolak'] %}
+              <option value="{{ s }}" {{ 'selected' if pesan.status == s }}>
+                {{ s|replace('_',' ')|title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Catatan Admin</label>
+            <textarea name="catatan_admin" class="form-control form-control-sm" rows="3"
+                      placeholder="Pesan untuk pelanggan...">{{ pesan.catatan_admin or '' }}</textarea>
+          </div>
+          <button type="submit" class="btn w-100 btn-sm fw-semibold text-white" style="background:#1a3a6b;"
+                  onclick="return confirm('Ubah status pesanan?')">
+            <i class="bi bi-check2 me-1"></i>Simpan Perubahan
+          </button>
+        </form>
+
+        {% if pengaturan_global and pengaturan_global.no_whatsapp %}
+        <hr class="my-3">
+        <a href="https://wa.me/{{ pesan.pelanggan.no_telepon }}?text=Halo%20{{ pesan.pelanggan.nama_lengkap }},%20terkait%20booking%20{{ pesan.kode_booking }}"
+           target="_blank" class="btn btn-success btn-sm w-100">
+          <i class="bi bi-whatsapp me-1"></i>Hubungi via WhatsApp
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

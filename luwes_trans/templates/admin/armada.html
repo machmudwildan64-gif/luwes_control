@@ -1,0 +1,68 @@
+{% extends 'base_admin.html' %}
+{% block title %}Kelola Armada{% endblock %}
+{% block page_title %}Kelola Armada{% endblock %}
+{% block page_subtitle %}Daftar semua kendaraan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+  <a href="{{ url_for('admin.tambah_armada') }}" class="btn btn-sm fw-semibold text-white" style="background:#1a3a6b;">
+    <i class="bi bi-plus-lg me-1"></i>Tambah Armada
+  </a>
+</div>
+
+<div class="admin-table">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr><th>Kendaraan</th><th>Plat</th><th>Jenis</th><th>Tarif/Hari</th><th>Layanan</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for mob in daftar %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if mob.foto_utama %}
+              <img src="{{ url_for('admin.serve_upload', filename=mob.foto_utama) }}"
+                   style="width:44px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0;">
+              {% else %}
+              <div style="width:44px;height:36px;background:#f1f5f9;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="bi bi-car-front text-secondary" style="font-size:.9rem;"></i>
+              </div>
+              {% endif %}
+              <div>
+                <div class="fw-semibold small">{{ mob.nama_mobil }}</div>
+                <div class="text-muted" style="font-size:.75rem;">{{ mob.tahun }} &bull; {{ mob.transmisi }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="small fw-semibold">{{ mob.plat_nomor }}</td>
+          <td class="small">{{ mob.jenis }}</td>
+          <td class="small fw-semibold">{{ mob.tarif_harian|rupiah }}</td>
+          <td>
+            {% if mob.dengan_sopir %}<span class="badge" style="background:#dbeafe;color:#1e40af;font-size:.7rem;">+Sopir</span>{% endif %}
+            {% if mob.tanpa_sopir %}<span class="badge" style="background:#d1fae5;color:#065f46;font-size:.7rem;">Lepas Kunci</span>{% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{{ mob.status }} px-2 py-1 rounded-pill" style="font-size:.7rem;">
+              {{ mob.status|title }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('admin.edit_armada', id=mob.id) }}"
+                 class="btn btn-sm btn-outline-warning" style="font-size:.75rem;">Edit</a>
+              <form method="POST" action="{{ url_for('admin.hapus_armada', id=mob.id) }}" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-outline-danger" style="font-size:.75rem;"
+                        onclick="return confirm('Hapus armada {{ mob.nama_mobil }}?')">Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-5">Belum ada data armada</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

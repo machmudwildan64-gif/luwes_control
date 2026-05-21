@@ -1,0 +1,45 @@
+{% extends 'base_admin.html' %}
+{% block title %}Testimoni{% endblock %}
+{% block page_title %}Kelola Testimoni{% endblock %}
+
+{% block content %}
+<div class="admin-table">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Pelanggan</th><th>Booking</th><th>Rating</th><th>Komentar</th><th>Tgl</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for t in daftar %}
+        <tr>
+          <td class="small fw-semibold">{{ t.pelanggan.nama_lengkap }}</td>
+          <td><code style="font-size:.75rem;">{{ t.pemesanan.kode_booking }}</code></td>
+          <td>
+            <div class="d-flex gap-1">
+              {% for i in range(1,6) %}
+              <i class="bi bi-star{{ '-fill' if i<=t.rating else '' }}"
+                 style="color:{{ '#f59e0b' if i<=t.rating else '#d1d5db' }};font-size:.8rem;"></i>
+              {% endfor %}
+            </div>
+          </td>
+          <td class="small text-muted" style="max-width:200px;">{{ (t.komentar or '-')[:80] }}{% if t.komentar and t.komentar|length > 80 %}…{% endif %}</td>
+          <td class="small">{{ t.created_at|tgl_id }}</td>
+          <td>
+            <span class="badge {{ 'badge-aktif' if t.is_publish else 'badge-menunggu' }} px-2 py-1 rounded-pill" style="font-size:.7rem;">
+              {{ 'Tayang' if t.is_publish else 'Pending' }}
+            </span>
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.toggle_testimoni', id=t.id) }}" class="d-inline">
+              <button type="submit" class="btn btn-sm {{ 'btn-outline-warning' if t.is_publish else 'btn-outline-success' }}" style="font-size:.75rem;">
+                {{ 'Sembunyikan' if t.is_publish else 'Tayangkan' }}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-5">Belum ada testimoni</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

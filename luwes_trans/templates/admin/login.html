@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Admin — Luwes Trans</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>body{font-family:'Plus Jakarta Sans',sans-serif;background:#f0f2f5;min-height:100vh;display:flex;align-items:center;justify-content:center;}</style>
+</head>
+<body>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-sm-10 col-md-6 col-lg-4">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} alert-dismissible fade show mb-3" style="font-size:.85rem;">
+          {{ msg|safe }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      {% endwith %}
+      <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="p-4 text-center" style="background:#0f1e3c;">
+          <div style="width:52px;height:52px;background:#e8a020;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+            <i class="bi bi-car-front-fill" style="color:#0f1e3c;font-size:22px;"></i>
+          </div>
+          <h5 class="fw-bold text-white mb-1">Luwes Trans & RentCar</h5>
+          <p class="text-white-50 small mb-0">Admin Panel</p>
+        </div>
+        <div class="p-4">
+          <h6 class="fw-bold mb-4 text-center" style="color:#1a3a6b;">Masuk ke Dashboard</h6>
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Username</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                <input type="text" name="username" class="form-control border-start-0" placeholder="Username" required autofocus>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold small">Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                <input type="password" name="password" id="pwd" class="form-control border-start-0 border-end-0" placeholder="Password" required>
+                <button type="button" class="input-group-text bg-light" onclick="togglePwd()"><i class="bi bi-eye" id="eyeIco"></i></button>
+              </div>
+            </div>
+            <button type="submit" class="btn w-100 py-2 fw-bold text-white" style="background:#1a3a6b;">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+            </button>
+          </form>
+          <p class="text-center text-muted small mt-3 mb-0">
+            <a href="{{ url_for('public.index') }}" class="text-decoration-none" style="color:#1a3a6b;">
+              <i class="bi bi-arrow-left me-1"></i>Kembali ke Website
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePwd(){const i=document.getElementById('pwd'),e=document.getElementById('eyeIco');i.type=i.type==='password'?'text':'password';e.className=i.type==='text'?'bi bi-eye-slash':'bi bi-eye';}
+</script>
+</body>
+</html>

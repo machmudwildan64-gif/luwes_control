@@ -1,0 +1,125 @@
+{% extends 'base_public.html' %}
+{% block title %}Syarat & SOP{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+  <div class="container">
+    <nav><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('public.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active">Syarat & SOP</li>
+    </ol></nav>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <h2 class="fw-700 mb-2 text-center" style="color:var(--primary);">Syarat & Ketentuan</h2>
+        <p class="text-muted text-center mb-5">Harap dibaca sebelum melakukan pemesanan</p>
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100 p-4">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-3 p-2" style="background:#dbeafe;">
+                  <i class="bi bi-person-check fs-4" style="color:#1d4ed8;"></i>
+                </div>
+                <h6 class="fw-700 mb-0">Syarat Penyewa</h6>
+              </div>
+              <ul class="list-unstyled d-flex flex-column gap-2 mb-0" style="font-size:.875rem;">
+                {% for s in ['Usia minimal 21 tahun','Memiliki SIM yang masih berlaku','Menyerahkan fotokopi KTP','Menyerahkan fotokopi SIM','Tidak dalam keadaan mabuk / sakit','Bertanggung jawab atas kendaraan selama masa sewa'] %}
+                <li class="d-flex gap-2"><i class="bi bi-check-circle-fill text-success mt-1" style="font-size:.75rem;"></i>{{ s }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100 p-4">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-3 p-2" style="background:#fef3c7;">
+                  <i class="bi bi-file-earmark-text fs-4" style="color:#b45309;"></i>
+                </div>
+                <h6 class="fw-700 mb-0">Prosedur Pemesanan</h6>
+              </div>
+              <ol class="ps-3 d-flex flex-column gap-2 mb-0" style="font-size:.875rem;">
+                {% for s in ['Isi form booking online atau hubungi kami','Pilih armada dan tanggal sewa','Kirimkan fotokopi KTP dan SIM','Lakukan pembayaran DP minimal 30%','Admin mengkonfirmasi pesanan Anda','Kendaraan disiapkan sesuai jadwal'] %}
+                <li>{{ s }}</li>
+                {% endfor %}
+              </ol>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100 p-4">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-3 p-2" style="background:#dcfce7;">
+                  <i class="bi bi-currency-dollar fs-4" style="color:#166534;"></i>
+                </div>
+                <h6 class="fw-700 mb-0">Ketentuan Pembayaran</h6>
+              </div>
+              <ul class="list-unstyled d-flex flex-column gap-2 mb-0" style="font-size:.875rem;">
+                {% for s in ['DP minimal 30% dari total biaya sewa','Pelunasan dilakukan sebelum/saat serah terima','Pembayaran via transfer bank atau tunai','Bukti transfer wajib dikirimkan ke admin','Keterlambatan pengembalian dikenakan denda per jam'] %}
+                <li class="d-flex gap-2"><i class="bi bi-dot fs-5 text-success mt-1"></i>{{ s }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100 p-4">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-3 p-2" style="background:#fee2e2;">
+                  <i class="bi bi-exclamation-triangle fs-4" style="color:#b91c1c;"></i>
+                </div>
+                <h6 class="fw-700 mb-0">Larangan & Sanksi</h6>
+              </div>
+              <ul class="list-unstyled d-flex flex-column gap-2 mb-0" style="font-size:.875rem;">
+                {% for s in ['Dilarang memindahtangankan kendaraan','Dilarang menggunakan untuk balapan','Dilarang membawa kendaraan ke luar provinsi tanpa izin','Kerusakan akibat kelalaian ditanggung penyewa','Kehilangan kendaraan menjadi tanggung jawab penyewa'] %}
+                <li class="d-flex gap-2"><i class="bi bi-x-circle-fill text-danger mt-1" style="font-size:.75rem;"></i>{{ s }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+
+          <!-- FAQ -->
+          <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-3 p-4">
+              <h6 class="fw-700 mb-3">FAQ — Pertanyaan Umum</h6>
+              <div class="accordion accordion-flush" id="faqAccordion">
+                {% set faqs = [
+                  ('Apakah bisa sewa tanpa sopir?','Ya, beberapa armada tersedia dengan opsi lepas kunci. Syarat minimal memiliki SIM A yang masih berlaku.'),
+                  ('Berapa lama minimal sewa?','Minimal sewa adalah 1 hari (24 jam).'),
+                  ('Apakah bahan bakar sudah termasuk?','Bahan bakar tidak termasuk dalam tarif sewa. Kendaraan diserahkan dalam kondisi tangki penuh dan dikembalikan penuh.'),
+                  ('Apa yang terjadi jika kendaraan terlambat dikembalikan?','Keterlambatan dikenakan biaya tambahan sebesar 10% per jam dari tarif harian.'),
+                  ('Bagaimana jika kendaraan mengalami kerusakan?','Kerusakan mesin akibat pemakaian normal ditanggung kami. Kerusakan akibat kelalaian ditanggung penyewa.')
+                ] %}
+                {% for q, a in faqs %}
+                <div class="accordion-item border-0 border-bottom">
+                  <h2 class="accordion-header">
+                    <button class="accordion-button collapsed fw-600 small px-0 py-3" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">
+                      {{ q }}
+                    </button>
+                  </h2>
+                  <div id="faq{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body px-0 pt-0 text-muted small">{{ a }}</div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-5">
+          <a href="{{ url_for('public.booking') }}" class="btn btn-accent btn-lg px-5 fw-700">
+            <i class="bi bi-calendar-check me-2"></i>Saya Setuju, Booking Sekarang
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

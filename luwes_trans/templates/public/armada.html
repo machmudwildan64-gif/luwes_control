@@ -1,0 +1,134 @@
+{% extends 'base_public.html' %}
+{% block title %}Katalog Armada{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('public.index') }}">Beranda</a></li>
+        <li class="breadcrumb-item active">Armada</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- SIDEBAR FILTER -->
+      <div class="col-lg-3">
+        <div class="card border-0 shadow-sm rounded-3 p-4 sticky-top" style="top:80px;">
+          <h6 class="fw-700 mb-3" style="color:var(--primary);">
+            <i class="bi bi-funnel me-2"></i>Filter Armada
+          </h6>
+          <form method="GET" action="{{ url_for('public.armada') }}">
+            <label class="form-label small fw-600">Jenis Kendaraan</label>
+            <div class="d-flex flex-column gap-2 mb-3">
+              <a href="{{ url_for('public.armada') }}"
+                 class="btn btn-sm {{ 'btn-primary-custom' if not jenis_filter else 'btn-outline-secondary' }} text-start">
+                Semua Jenis
+              </a>
+              {% for j in jenis_list %}
+              <a href="{{ url_for('public.armada', jenis=j) }}"
+                 class="btn btn-sm {{ 'btn-primary-custom' if jenis_filter == j else 'btn-outline-secondary' }} text-start">
+                {{ j }}
+              </a>
+              {% endfor %}
+            </div>
+          </form>
+          <hr>
+          <div class="d-grid">
+            <a href="{{ url_for('public.booking') }}" class="btn btn-accent fw-700">
+              <i class="bi bi-calendar-plus me-1"></i>Booking Sekarang
+            </a>
+          </div>
+          {% if pengaturan_global and pengaturan_global.no_whatsapp %}
+          <a href="https://wa.me/{{ pengaturan_global.no_whatsapp }}" target="_blank"
+             class="btn btn-success w-100 mt-2 btn-sm">
+            <i class="bi bi-whatsapp me-1"></i>Tanya via WhatsApp
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- DAFTAR ARMADA -->
+      <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h4 class="fw-700 mb-1">
+              {{ 'Armada ' + jenis_filter if jenis_filter else 'Semua Armada' }}
+            </h4>
+            <p class="text-muted small mb-0">{{ armada_list|length }} kendaraan ditemukan</p>
+          </div>
+        </div>
+
+        {% if armada_list %}
+        <div class="row g-4">
+          {% for mob in armada_list %}
+          <div class="col-md-6 col-xl-4">
+            <div class="card card-armada h-100">
+              <div class="position-relative">
+                {% if mob.foto_utama %}
+                <img src="{{ url_for('public.serve_upload_publik', filename=mob.foto_utama) }}"
+                     class="card-img-top" alt="{{ mob.nama_mobil }}">
+                {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center"
+                     style="height:200px;background:#f1f5f9;">
+                  <i class="bi bi-car-front" style="font-size:4rem;color:#cbd5e1;"></i>
+                </div>
+                {% endif %}
+                <span class="badge position-absolute top-0 end-0 m-2 badge-{{ mob.status }} rounded-pill">
+                  {{ mob.status|title }}
+                </span>
+              </div>
+              <div class="card-body d-flex flex-column p-3">
+                <h6 class="fw-700 mb-1">{{ mob.nama_mobil }}</h6>
+                <p class="text-muted small mb-2">{{ mob.merek }} {{ mob.model }} {{ mob.tahun }}</p>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  <span class="badge bg-light text-dark border" style="font-size:.7rem;">
+                    <i class="bi bi-people me-1"></i>{{ mob.kapasitas }} orang
+                  </span>
+                  <span class="badge bg-light text-dark border" style="font-size:.7rem;">
+                    <i class="bi bi-gear me-1"></i>{{ mob.transmisi }}
+                  </span>
+                  <span class="badge bg-light text-dark border" style="font-size:.7rem;">
+                    <i class="bi bi-fuel-pump me-1"></i>{{ mob.bahan_bakar }}
+                  </span>
+                </div>
+                <div class="d-flex gap-1 mb-3">
+                  {% if mob.dengan_sopir %}
+                  <span class="badge rounded-pill" style="background:#dbeafe;color:#1e40af;font-size:.7rem;">Dengan Sopir</span>
+                  {% endif %}
+                  {% if mob.tanpa_sopir %}
+                  <span class="badge rounded-pill" style="background:#f0fdf4;color:#166534;font-size:.7rem;">Lepas Kunci</span>
+                  {% endif %}
+                </div>
+                <div class="mt-auto">
+                  <div class="text-accent fw-700 fs-5 mb-2">
+                    {{ mob.tarif_harian|rupiah }}<span class="text-muted fw-400 fs-6">/hari</span>
+                  </div>
+                  <a href="{{ url_for('public.detail_armada', id=mob.id) }}"
+                     class="btn btn-primary-custom w-100 btn-sm py-2">
+                    Detail & Booking
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-car-front display-3 d-block mb-3 opacity-25"></i>
+          <h5>Tidak ada armada untuk filter ini</h5>
+          <a href="{{ url_for('public.armada') }}" class="btn btn-outline-primary mt-3">Tampilkan Semua</a>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

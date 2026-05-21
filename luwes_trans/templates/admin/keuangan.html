@@ -1,0 +1,76 @@
+{% extends 'base_admin.html' %}
+{% block title %}Keuangan{% endblock %}
+{% block page_title %}Kelola Keuangan{% endblock %}
+{% block page_subtitle %}Konfirmasi pembayaran masuk{% endblock %}
+
+{% block content %}
+<div class="admin-card mb-3">
+  <div class="admin-card-body">
+    <div class="d-flex gap-2 flex-wrap">
+      {% for s in ['menunggu','dikonfirmasi','ditolak'] %}
+      <a href="{{ url_for('admin.keuangan', status=s) }}"
+         class="btn btn-sm {{ 'text-white' if status_filter==s else 'btn-outline-secondary' }}"
+         style="{{ 'background:#1a3a6b;' if status_filter==s else '' }}">
+        {{ s|title }}
+      </a>
+      {% endfor %}
+      <a href="{{ url_for('admin.keuangan') }}" class="btn btn-sm btn-outline-secondary">Semua</a>
+    </div>
+  </div>
+</div>
+
+<div class="admin-table">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr><th>Booking</th><th>Pelanggan</th><th>Jenis</th><th>Jumlah</th><th>Metode</th><th>Tgl Bayar</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for b in daftar %}
+        <tr>
+          <td><code style="font-size:.78rem;">{{ b.pemesanan.kode_booking }}</code></td>
+          <td class="small">{{ b.pemesanan.pelanggan.nama_lengkap }}</td>
+          <td><span class="badge" style="background:#ede9fe;color:#5b21b6;font-size:.7rem;">{{ b.jenis_bayar|title }}</span></td>
+          <td class="fw-semibold small">{{ b.jumlah|rupiah }}</td>
+          <td class="small">{{ b.metode|replace('_',' ')|title }}</td>
+          <td class="small">{{ b.tgl_bayar|tgl_id }}</td>
+          <td>
+            {% if b.bukti_transfer %}
+            <a href="{{ url_for('admin.serve_upload', filename=b.bukti_transfer) }}" target="_blank"
+               class="btn btn-sm btn-outline-secondary" style="font-size:.72rem;padding:2px 8px;">
+              <i class="bi bi-image me-1"></i>Lihat
+            </a>
+            {% else %}<span class="text-muted small">-</span>{% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{{ b.status }} px-2 py-1 rounded-pill" style="font-size:.7rem;">{{ b.status|title }}</span>
+          </td>
+          <td>
+            {% if b.status == 'menunggu' %}
+            <div class="d-flex gap-1">
+              <form method="POST" action="{{ url_for('admin.konfirmasi_bayar', id=b.id) }}" class="d-inline">
+                <input type="hidden" name="aksi" value="konfirmasi">
+                <button type="submit" class="btn btn-sm btn-success" style="font-size:.72rem;padding:3px 10px;"
+                        onclick="return confirm('Konfirmasi pembayaran?')">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.konfirmasi_bayar', id=b.id) }}" class="d-inline">
+                <input type="hidden" name="aksi" value="tolak">
+                <button type="submit" class="btn btn-sm btn-danger" style="font-size:.72rem;padding:3px 10px;"
+                        onclick="return confirm('Tolak pembayaran?')">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </form>
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-5">Tidak ada data pembayaran</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

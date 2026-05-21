@@ -1,0 +1,279 @@
+{% extends 'base_public.html' %}
+{% block title %}Form Booking{% endblock %}
+
+{% block extra_style %}
+.required-mark { color: #dc2626; }
+.form-section-title { font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--primary);border-bottom:2px solid var(--accent);padding-bottom:.5rem;margin-bottom:1.25rem; }
+#preview_ktp, #preview_sim { max-width:100%;max-height:180px;object-fit:contain;border-radius:8px;border:1px solid #e5e7eb; }
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('public.index') }}">Beranda</a></li>
+        <li class="breadcrumb-item active">Booking</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="text-center mb-5">
+          <h2 class="fw-700" style="color:var(--primary);">Form Pemesanan</h2>
+          <p class="text-muted">Isi data dengan benar. Admin akan menghubungi Anda untuk konfirmasi.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('public.booking') }}" enctype="multipart/form-data" id="formBooking">
+          <div class="row g-4">
+
+            <!-- KOLOM KIRI -->
+            <div class="col-lg-7">
+
+              <!-- PILIH ARMADA -->
+              <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <div class="form-section-title">Pilih Kendaraan</div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">Kendaraan <span class="required-mark">*</span></label>
+                  <select name="id_armada" class="form-select" required id="selectArmada" onchange="hitungBiaya()">
+                    <option value="">-- Pilih Kendaraan --</option>
+                    {% for mob in armada_list %}
+                    <option value="{{ mob.id }}"
+                            data-tarif="{{ mob.tarif_harian }}"
+                            data-nama="{{ mob.nama_mobil }}"
+                            {{ 'selected' if armada_pilihan and armada_pilihan.id == mob.id }}>
+                      {{ mob.nama_mobil }} — {{ mob.tarif_harian|rupiah }}/hari
+                      {% if mob.status != 'tersedia' %}(Tidak Tersedia){% endif %}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="mb-0">
+                  <label class="form-label fw-600 small">Jenis Sewa <span class="required-mark">*</span></label>
+                  <div class="d-flex gap-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="jenis_sewa" value="dengan_sopir" id="sopirYa" checked>
+                      <label class="form-check-label small fw-500" for="sopirYa">Dengan Sopir</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="jenis_sewa" value="tanpa_sopir" id="sopirTidak">
+                      <label class="form-check-label small fw-500" for="sopirTidak">Lepas Kunci</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TANGGAL -->
+              <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <div class="form-section-title">Tanggal Sewa</div>
+                <div class="row g-3">
+                  <div class="col-6">
+                    <label class="form-label fw-600 small">Tanggal Mulai <span class="required-mark">*</span></label>
+                    <input type="date" name="tgl_mulai" class="form-control" required
+                           min="{{ today }}" id="tglMulai" onchange="hitungBiaya()">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fw-600 small">Tanggal Selesai <span class="required-mark">*</span></label>
+                    <input type="date" name="tgl_selesai" class="form-control" required
+                           min="{{ today }}" id="tglSelesai" onchange="hitungBiaya()">
+                  </div>
+                </div>
+                <div id="infoDurasi" class="mt-2 text-muted small d-none">
+                  <i class="bi bi-calendar3 me-1"></i><span id="txtDurasi"></span>
+                </div>
+              </div>
+
+              <!-- LOKASI & KEPERLUAN -->
+              <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <div class="form-section-title">Detail Perjalanan</div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">Lokasi Antar Jemput</label>
+                  <input type="text" name="lokasi_antar" class="form-control"
+                         placeholder="Kosongkan jika ambil sendiri">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">Keperluan</label>
+                  <input type="text" name="keperluan" class="form-control"
+                         placeholder="Wisata, dinas, pernikahan, dll.">
+                </div>
+                <div class="mb-0">
+                  <label class="form-label fw-600 small">Catatan Tambahan</label>
+                  <textarea name="catatan" class="form-control" rows="2"
+                            placeholder="Permintaan khusus atau informasi tambahan"></textarea>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- KOLOM KANAN -->
+            <div class="col-lg-5">
+
+              <!-- DATA DIRI -->
+              <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <div class="form-section-title">Data Penyewa</div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">Nama Lengkap <span class="required-mark">*</span></label>
+                  <input type="text" name="nama_lengkap" class="form-control" required
+                         placeholder="Sesuai KTP">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">NIK (No. KTP) <span class="required-mark">*</span></label>
+                  <input type="text" name="nik" class="form-control" required
+                         placeholder="16 digit" maxlength="16" pattern="\d{16}">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">No. Telepon / WhatsApp <span class="required-mark">*</span></label>
+                  <input type="tel" name="no_telepon" class="form-control" required
+                         placeholder="08xxxxxxxxxx">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">Email</label>
+                  <input type="email" name="email" class="form-control" placeholder="Opsional">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">Kota Asal</label>
+                  <input type="text" name="kota" class="form-control" placeholder="Madiun, Ponorogo, dll.">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">Alamat Lengkap</label>
+                  <textarea name="alamat" class="form-control" rows="2" placeholder="Opsional"></textarea>
+                </div>
+                <div class="mb-0">
+                  <label class="form-label fw-600 small">Jenis SIM</label>
+                  <select name="jenis_sim" class="form-select">
+                    <option value="A">SIM A</option>
+                    <option value="B1">SIM B1</option>
+                    <option value="B2">SIM B2</option>
+                    <option value="C">SIM C</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- UPLOAD DOKUMEN -->
+              <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <div class="form-section-title">Upload Dokumen</div>
+                <div class="mb-3">
+                  <label class="form-label fw-600 small">Foto KTP <span class="required-mark">*</span></label>
+                  <input type="file" name="foto_ktp" class="form-control" accept="image/*,application/pdf"
+                         required onchange="previewFoto(this,'preview_ktp')">
+                  <img id="preview_ktp" class="mt-2 d-none">
+                  <div class="form-text">Format: JPG, PNG, PDF. Maks 5MB</div>
+                </div>
+                <div class="mb-0">
+                  <label class="form-label fw-600 small">Foto SIM <span class="required-mark">*</span></label>
+                  <input type="file" name="foto_sim" class="form-control" accept="image/*,application/pdf"
+                         required onchange="previewFoto(this,'preview_sim')">
+                  <img id="preview_sim" class="mt-2 d-none">
+                  <div class="form-text">Format: JPG, PNG, PDF. Maks 5MB</div>
+                </div>
+              </div>
+
+              <!-- RINGKASAN BIAYA -->
+              <div class="card border-0 rounded-3 p-4 mb-4" style="background:var(--primary);">
+                <h6 class="text-white fw-700 mb-3">Estimasi Biaya</h6>
+                <div id="ringkasanBiaya" class="text-white-50 small">
+                  Pilih kendaraan dan tanggal untuk melihat estimasi biaya.
+                </div>
+                <div id="totalBiaya" class="d-none">
+                  <div class="d-flex justify-content-between text-white-50 small mb-1">
+                    <span id="labelTarif">Tarif</span>
+                    <span id="nilaiTarif">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between text-white-50 small mb-2">
+                    <span>Durasi</span>
+                    <span id="nilaiDurasi">-</span>
+                  </div>
+                  <hr style="border-color:rgba(255,255,255,.2);">
+                  <div class="d-flex justify-content-between text-white fw-700">
+                    <span>Total</span>
+                    <span id="nilaiTotal" class="text-accent fs-5">-</span>
+                  </div>
+                  <div class="mt-2 p-2 rounded-2" style="background:rgba(232,160,32,.15);">
+                    <div class="text-white-50 small">DP ({{ pengaturan_global.dp_persen if pengaturan_global else 30 }}%)</div>
+                    <div class="text-accent fw-700" id="nilaiDP">-</div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-accent btn-lg w-100 fw-700 py-3">
+                <i class="bi bi-send-check me-2"></i>Kirim Pemesanan
+              </button>
+              <p class="text-muted small text-center mt-2">
+                Dengan mengirim, Anda menyetujui <a href="{{ url_for('public.syarat') }}">syarat & ketentuan</a> kami.
+              </p>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+const DP_PERSEN = {{ pengaturan_global.dp_persen if pengaturan_global else 30 }};
+
+function previewFoto(input, previewId) {
+  const img = document.getElementById(previewId);
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = e => { img.src = e.target.result; img.classList.remove('d-none'); };
+      reader.readAsDataURL(file);
+    } else {
+      img.classList.add('d-none');
+    }
+  }
+}
+
+function hitungBiaya() {
+  const sel   = document.getElementById('selectArmada');
+  const mulai = document.getElementById('tglMulai').value;
+  const sls   = document.getElementById('tglSelesai').value;
+
+  if (!sel.value || !mulai || !sls) return;
+
+  const tarif  = parseInt(sel.options[sel.selectedIndex].dataset.tarif);
+  const nama   = sel.options[sel.selectedIndex].dataset.nama;
+  const d1     = new Date(mulai), d2 = new Date(sls);
+  const durasi = Math.round((d2 - d1) / 86400000);
+
+  if (durasi <= 0) return;
+
+  const total = tarif * durasi;
+  const dp    = Math.ceil(total * DP_PERSEN / 100);
+
+  document.getElementById('ringkasanBiaya').classList.add('d-none');
+  document.getElementById('totalBiaya').classList.remove('d-none');
+  document.getElementById('labelTarif').textContent = nama;
+  document.getElementById('nilaiTarif').textContent  = 'Rp ' + tarif.toLocaleString('id-ID');
+  document.getElementById('nilaiDurasi').textContent = durasi + ' hari';
+  document.getElementById('nilaiTotal').textContent  = 'Rp ' + total.toLocaleString('id-ID');
+  document.getElementById('nilaiDP').textContent     = 'Rp ' + dp.toLocaleString('id-ID');
+
+  const info = document.getElementById('infoDurasi');
+  document.getElementById('txtDurasi').textContent = durasi + ' hari sewa';
+  info.classList.remove('d-none');
+}
+
+// Set tgl_selesai min = tgl_mulai + 1
+document.getElementById('tglMulai').addEventListener('change', function() {
+  const d = new Date(this.value);
+  d.setDate(d.getDate() + 1);
+  document.getElementById('tglSelesai').min = d.toISOString().split('T')[0];
+  hitungBiaya();
+});
+
+// Jika ada armada yang dipilih langsung
+{% if armada_pilihan %}
+document.getElementById('selectArmada').value = '{{ armada_pilihan.id }}';
+{% endif %}
+</script>
+{% endblock %}

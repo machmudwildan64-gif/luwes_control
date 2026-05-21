@@ -1,0 +1,33 @@
+{% extends 'base_admin.html' %}
+{% block title %}Pengaturan{% endblock %}
+{% block page_title %}Pengaturan Usaha{% endblock %}
+
+{% block content %}
+<div class="admin-card">
+  <div class="admin-card-body">
+    <form method="POST" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Nama Usaha</label><input type="text" name="nama_usaha" class="form-control form-control-sm" value="{{ setting.nama_usaha or '' }}"></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Tagline</label><input type="text" name="tagline" class="form-control form-control-sm" value="{{ setting.tagline or '' }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Kota</label><input type="text" name="kota" class="form-control form-control-sm" value="{{ setting.kota or '' }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Provinsi</label><input type="text" name="provinsi" class="form-control form-control-sm" value="{{ setting.provinsi or '' }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Jam Operasional</label><input type="text" name="jam_operasional" class="form-control form-control-sm" value="{{ setting.jam_operasional or '' }}"></div>
+        <div class="col-12"><label class="form-label small fw-semibold">Alamat Lengkap</label><textarea name="alamat" class="form-control form-control-sm" rows="2">{{ setting.alamat or '' }}</textarea></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">No. Telepon</label><input type="text" name="no_telepon" class="form-control form-control-sm" value="{{ setting.no_telepon or '' }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">No. WhatsApp</label><input type="text" name="no_whatsapp" class="form-control form-control-sm" value="{{ setting.no_whatsapp or '' }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Email</label><input type="email" name="email" class="form-control form-control-sm" value="{{ setting.email or '' }}"></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Instagram</label><input type="text" name="instagram" class="form-control form-control-sm" value="{{ setting.instagram or '' }}" placeholder="username tanpa @"></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Facebook</label><input type="text" name="facebook" class="form-control form-control-sm" value="{{ setting.facebook or '' }}"></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Rekening 1</label><input type="text" name="rekening_1" class="form-control form-control-sm" value="{{ setting.rekening_1 or '' }}" placeholder="BCA | 1234567890 | Atas Nama"></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Rekening 2</label><input type="text" name="rekening_2" class="form-control form-control-sm" value="{{ setting.rekening_2 or '' }}"></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">DP Default (%)</label><input type="number" name="dp_persen" class="form-control form-control-sm" min="10" max="100" value="{{ setting.dp_persen or 30 }}"></div>
+        <div class="col-md-9"><label class="form-label small fw-semibold">Upload Logo</label><input type="file" name="logo" class="form-control form-control-sm" accept="image/*"></div>
+        <div class="col-12"><label class="form-label small fw-semibold">Google Maps Embed</label><textarea name="maps_embed" class="form-control form-control-sm" rows="3" placeholder="Paste kode iframe dari Google Maps...">{{ setting.maps_embed or '' }}</textarea></div>
+        <div class="col-12 pt-2">
+          <button type="submit" class="btn fw-semibold text-white px-4" style="background:#1a3a6b;"><i class="bi bi-save me-1"></i>Simpan Pengaturan</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

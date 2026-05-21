@@ -1,0 +1,59 @@
+cat > /home/claude/luwes_trans/templates/admin/tambah_armada.html << 'HTMLEOF'
+{% extends 'base_admin.html' %}
+{% block title %}Tambah Armada{% endblock %}
+{% block page_title %}Tambah Armada{% endblock %}
+
+{% block content %}
+<div class="mb-3"><a href="{{ url_for('admin.armada') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a></div>
+<div class="admin-card">
+  <div class="admin-card-body">
+    <form method="POST" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Nama Mobil *</label><input type="text" name="nama_mobil" class="form-control form-control-sm" required></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Merek *</label><input type="text" name="merek" class="form-control form-control-sm" required></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Model *</label><input type="text" name="model" class="form-control form-control-sm" required></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Tahun *</label><input type="number" name="tahun" class="form-control form-control-sm" min="2000" max="2030" required></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Plat Nomor *</label><input type="text" name="plat_nomor" class="form-control form-control-sm" required style="text-transform:uppercase;"></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Jenis *</label>
+          <select name="jenis" class="form-select form-select-sm" required>
+            {% for j in ['MPV','SUV','Sedan','Minibus','Pickup','Truck'] %}<option value="{{ j }}">{{ j }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Kapasitas (orang) *</label><input type="number" name="kapasitas" class="form-control form-control-sm" min="1" required></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Warna</label><input type="text" name="warna" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Bahan Bakar</label>
+          <select name="bahan_bakar" class="form-select form-select-sm">
+            {% for b in ['Bensin','Solar','Listrik'] %}<option>{{ b }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-3"><label class="form-label small fw-semibold">Transmisi</label>
+          <select name="transmisi" class="form-select form-select-sm">
+            <option>Manual</option><option>Matic</option>
+          </select></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Tarif Harian (Rp) *</label><input type="number" name="tarif_harian" class="form-control form-control-sm" required min="0"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Tarif Mingguan (Rp)</label><input type="number" name="tarif_mingguan" class="form-control form-control-sm" min="0"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Tarif Bulanan (Rp)</label><input type="number" name="tarif_bulanan" class="form-control form-control-sm" min="0"></div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Layanan</label>
+          <div class="d-flex gap-3">
+            <div class="form-check"><input class="form-check-input" type="checkbox" name="dengan_sopir" id="dSopir" checked><label class="form-check-label small" for="dSopir">Dengan Sopir</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" name="tanpa_sopir" id="tSopir"><label class="form-check-label small" for="tSopir">Lepas Kunci</label></div>
+          </div>
+        </div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Status</label>
+          <select name="status" class="form-select form-select-sm">
+            {% for s in ['tersedia','perawatan','nonaktif'] %}<option>{{ s }}</option>{% endfor %}
+          </select></div>
+        <div class="col-12"><label class="form-label small fw-semibold">Deskripsi</label><textarea name="deskripsi" class="form-control form-control-sm" rows="3"></textarea></div>
+        <div class="col-12"><label class="form-label small fw-semibold">Fasilitas</label><input type="text" name="fasilitas" class="form-control form-control-sm" placeholder="AC, GPS, Audio, dll."></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Foto Utama</label><input type="file" name="foto_utama" class="form-control form-control-sm" accept="image/*"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Foto 2</label><input type="file" name="foto_2" class="form-control form-control-sm" accept="image/*"></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Foto 3</label><input type="file" name="foto_3" class="form-control form-control-sm" accept="image/*"></div>
+        <div class="col-12 pt-2">
+          <button type="submit" class="btn fw-semibold text-white px-4" style="background:#1a3a6b;"><i class="bi bi-save me-1"></i>Simpan Armada</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+HTMLEOF
+echo "tambah_armada.html OK"

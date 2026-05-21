@@ -1,0 +1,109 @@
+{% extends 'base_admin.html' %}
+{% block title %}Laporan{% endblock %}
+{% block page_title %}Laporan Keuangan{% endblock %}
+
+{% block content %}
+<!-- FILTER -->
+<div class="admin-card mb-4">
+  <div class="admin-card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Bulan</label>
+        <select name="bulan" class="form-select form-select-sm">
+          {% for bln_num, bln_nama in bulan_list %}
+          <option value="{{ bln_num }}" {{ 'selected' if bulan==bln_num }}>{{ bln_nama }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Tahun</label>
+        <select name="tahun" class="form-select form-select-sm">
+          {% for y in range(2023, 2027) %}
+          <option value="{{ y }}" {{ 'selected' if tahun==y }}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-sm w-100 text-white" style="background:#1a3a6b;">Tampilkan</button>
+      </div>
+      <div class="col-md-4 text-end">
+        <a href="{{ url_for('admin.export_laporan', bulan=bulan, tahun=tahun) }}"
+           class="btn btn-sm btn-outline-success">
+          <i class="bi bi-download me-1"></i>Export CSV (Excel)
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- STAT RINGKASAN -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-label mb-2">Pendapatan Bulan Ini</div>
+      <div class="stat-value" style="font-size:1.2rem;color:#059669;">{{ pendapatan|rupiah }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-label mb-2">Total Booking</div>
+      <div class="stat-value">{{ total_booking }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-label mb-2">Booking Selesai</div>
+      <div class="stat-value" style="color:#059669;">{{ booking_selesai }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-label mb-2">Booking Batal/Tolak</div>
+      <div class="stat-value" style="color:#dc2626;">{{ booking_batal }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- TABEL TRANSAKSI -->
+<div class="admin-table">
+  <div class="admin-card-header">
+    <span class="admin-card-header-title">Detail Transaksi Terkonfirmasi</span>
+    <span class="text-muted small">{{ bulan_list[bulan-1][1] }} {{ tahun }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm" style="font-size:.83rem;">
+      <thead>
+        <tr class="table-light">
+          <th class="px-3">No</th><th>Kode Booking</th><th>Pelanggan</th>
+          <th>Kendaraan</th><th>Jenis Bayar</th><th>Jumlah</th><th>Metode</th><th>Tgl Bayar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i, t in transaksi|enumerate(1) %}
+        <tr>
+          <td class="px-3 text-muted">{{ i }}</td>
+          <td><code style="font-size:.75rem;">{{ t.pemesanan.kode_booking }}</code></td>
+          <td>{{ t.pemesanan.pelanggan.nama_lengkap }}</td>
+          <td>{{ t.pemesanan.armada.nama_mobil }}</td>
+          <td><span class="badge" style="background:#ede9fe;color:#5b21b6;font-size:.7rem;">{{ t.jenis_bayar|title }}</span></td>
+          <td class="fw-semibold">{{ t.jumlah|rupiah }}</td>
+          <td>{{ t.metode|replace('_',' ')|title }}</td>
+          <td>{{ t.tgl_bayar|tgl_id }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Tidak ada transaksi bulan ini</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if transaksi %}
+      <tfoot>
+        <tr class="table-light fw-bold">
+          <td colspan="5" class="px-3 text-end">Total Pendapatan:</td>
+          <td class="text-success">{{ pendapatan|rupiah }}</td>
+          <td colspan="2"></td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

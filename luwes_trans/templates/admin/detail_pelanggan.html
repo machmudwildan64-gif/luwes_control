@@ -1,0 +1,105 @@
+{% extends 'base_admin.html' %}
+{% block title %}Detail Pelanggan{% endblock %}
+{% block page_title %}Detail Pelanggan{% endblock %}
+{% block page_subtitle %}{{ orang.nama_lengkap }}{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 mb-4">
+  <a href="{{ url_for('admin.pelanggan') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="admin-card mb-3">
+      <div class="admin-card-body text-center">
+        <div style="width:64px;height:64px;background:#1a3a6b;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.3rem;margin:0 auto 12px;">
+          {{ orang.nama_lengkap[:2].upper() }}
+        </div>
+        <h6 class="fw-bold mb-1">{{ orang.nama_lengkap }}</h6>
+        <p class="text-muted small mb-2">{{ orang.no_telepon }}</p>
+        <span class="badge {{ 'badge-aktif' if orang.status=='aktif' else 'badge-ditolak' }} px-3 py-1 rounded-pill">{{ orang.status|title }}</span>
+        <hr class="my-3">
+        <div class="text-muted small">Total Sewa</div>
+        <div class="fw-bold fs-4" style="color:#1a3a6b;">{{ orang.total_sewa }}x</div>
+      </div>
+    </div>
+    <!-- BLACKLIST TOGGLE -->
+    <div class="admin-card">
+      <div class="admin-card-header"><span class="admin-card-header-title">Tindakan</span></div>
+      <div class="admin-card-body">
+        <form method="POST" action="{{ url_for('admin.blacklist_pelanggan', id=orang.id) }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Catatan Admin</label>
+            <textarea name="catatan" class="form-control form-control-sm" rows="2"
+                      placeholder="Alasan blacklist / catatan...">{{ orang.catatan_admin or '' }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-sm w-100 fw-semibold {{ 'btn-warning' if orang.status=='aktif' else 'btn-success' }}"
+                  onclick="return confirm('Ubah status pelanggan?')">
+            {% if orang.status == 'aktif' %}
+            <i class="bi bi-slash-circle me-1"></i>Blacklist Pelanggan
+            {% else %}
+            <i class="bi bi-check-circle me-1"></i>Aktifkan Kembali
+            {% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="admin-card mb-3">
+      <div class="admin-card-header"><span class="admin-card-header-title">Informasi Lengkap</span></div>
+      <div class="admin-card-body">
+        <div class="row g-3">
+          <div class="col-sm-6"><div class="text-muted small mb-1">NIK</div><div class="fw-semibold">{{ orang.nik }}</div></div>
+          <div class="col-sm-6"><div class="text-muted small mb-1">Email</div><div class="fw-semibold">{{ orang.email or '-' }}</div></div>
+          <div class="col-sm-6"><div class="text-muted small mb-1">Kota</div><div class="fw-semibold">{{ orang.kota or '-' }}</div></div>
+          <div class="col-sm-6"><div class="text-muted small mb-1">Jenis SIM</div><div class="fw-semibold">SIM {{ orang.jenis_sim }}</div></div>
+          <div class="col-12"><div class="text-muted small mb-1">Alamat</div><div class="fw-semibold small">{{ orang.alamat or '-' }}</div></div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-2">Foto KTP</div>
+            {% if orang.foto_ktp %}
+            <a href="{{ url_for('admin.serve_upload', filename=orang.foto_ktp) }}" target="_blank">
+              <img src="{{ url_for('admin.serve_upload', filename=orang.foto_ktp) }}"
+                   class="rounded-2" style="max-width:100%;max-height:140px;object-fit:cover;border:1px solid #e5e7eb;">
+            </a>
+            {% else %}<span class="text-muted small">Belum diupload</span>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-2">Foto SIM</div>
+            {% if orang.foto_sim %}
+            <a href="{{ url_for('admin.serve_upload', filename=orang.foto_sim) }}" target="_blank">
+              <img src="{{ url_for('admin.serve_upload', filename=orang.foto_sim) }}"
+                   class="rounded-2" style="max-width:100%;max-height:140px;object-fit:cover;border:1px solid #e5e7eb;">
+            </a>
+            {% else %}<span class="text-muted small">Belum diupload</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIWAYAT SEWA -->
+    <div class="admin-table">
+      <div class="admin-card-header"><span class="admin-card-header-title">Riwayat Sewa</span></div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0" style="font-size:.83rem;">
+          <thead><tr class="table-light"><th class="px-3">Kode</th><th>Kendaraan</th><th>Tgl Mulai</th><th>Durasi</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for p in orang.pemesanan|sort(attribute='created_at', reverse=True) %}
+            <tr>
+              <td class="px-3"><code style="font-size:.75rem;">{{ p.kode_booking }}</code></td>
+              <td>{{ p.armada.nama_mobil }}</td>
+              <td>{{ p.tgl_mulai|tgl_id }}</td>
+              <td>{{ p.durasi_hari }}h</td>
+              <td class="fw-semibold">{{ p.total_biaya|rupiah }}</td>
+              <td><span class="badge badge-{{ p.status }}" style="font-size:.7rem;">{{ p.status|replace('_',' ')|title }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-3">Belum ada riwayat sewa</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

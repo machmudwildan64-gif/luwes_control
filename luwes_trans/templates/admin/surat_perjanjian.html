@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Surat Perjanjian Sewa — {{ pesan.kode_booking }}</title>
+  <style>
+    @media print { .no-print { display: none !important; } body { margin: 0; } }
+    body { font-family: 'Times New Roman', serif; font-size: 12pt; color: #000; background: #fff; max-width: 800px; margin: 20px auto; padding: 20px; }
+    .header { text-align: center; border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 20px; }
+    .header h2 { font-size: 16pt; font-weight: bold; margin: 0 0 4px; text-transform: uppercase; }
+    .header p { margin: 2px 0; font-size: 10pt; }
+    h3 { text-align: center; font-size: 14pt; text-decoration: underline; margin: 20px 0; }
+    table.info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    table.info td { padding: 4px 8px; vertical-align: top; font-size: 11pt; }
+    table.info td:first-child { width: 35%; }
+    table.info td:nth-child(2) { width: 5%; text-align: center; }
+    .pasal { margin: 12px 0; }
+    .pasal h4 { font-size: 12pt; font-weight: bold; margin: 0 0 4px; }
+    .pasal p, .pasal li { font-size: 11pt; line-height: 1.6; margin: 2px 0; }
+    .ttd { display: flex; justify-content: space-between; margin-top: 40px; }
+    .ttd-box { text-align: center; width: 40%; }
+    .ttd-box .nama { border-top: 1px solid #000; padding-top: 4px; margin-top: 60px; font-weight: bold; }
+    .no-print { text-align: center; margin: 20px 0; }
+    .no-print button { padding: 8px 24px; background: #1a3a6b; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 13pt; }
+  </style>
+</head>
+<body>
+
+<div class="no-print">
+  <button onclick="window.print()">&#128438; Cetak / Print</button>
+  &nbsp;
+  <button onclick="window.close()" style="background:#6b7280;">Tutup</button>
+</div>
+
+<div class="header">
+  <h2>{{ setting.nama_usaha if setting else 'Luwes Trans & RentCar' }}</h2>
+  <p>{{ setting.alamat if setting else 'Madiun, Jawa Timur' }}</p>
+  <p>Telp: {{ setting.no_telepon if setting else '-' }} | WA: {{ setting.no_whatsapp if setting else '-' }}</p>
+</div>
+
+<h3>SURAT PERJANJIAN SEWA KENDARAAN</h3>
+<p style="text-align:center;font-size:11pt;">No: {{ pesan.kode_booking }} / {{ pesan.tgl_pesan.strftime('%Y') }}</p>
+
+<p style="text-align:justify;font-size:11pt;margin-bottom:16px;">
+  Pada hari ini, <strong>{{ pesan.tgl_pesan.strftime('%A, %d %B %Y') }}</strong>, telah disepakati perjanjian
+  sewa kendaraan antara pihak-pihak berikut:
+</p>
+
+<div class="pasal">
+  <h4>PIHAK PERTAMA (Pemilik / Penyedia)</h4>
+  <table class="info">
+    <tr><td>Nama Usaha</td><td>:</td><td>{{ setting.nama_usaha if setting else 'Luwes Trans & RentCar' }}</td></tr>
+    <tr><td>Alamat</td><td>:</td><td>{{ setting.alamat if setting else '-' }}</td></tr>
+    <tr><td>No. Telepon</td><td>:</td><td>{{ setting.no_telepon if setting else '-' }}</td></tr>
+  </table>
+</div>
+
+<div class="pasal">
+  <h4>PIHAK KEDUA (Penyewa)</h4>
+  <table class="info">
+    <tr><td>Nama Lengkap</td><td>:</td><td>{{ pesan.pelanggan.nama_lengkap }}</td></tr>
+    <tr><td>NIK / KTP</td><td>:</td><td>{{ pesan.pelanggan.nik }}</td></tr>
+    <tr><td>Alamat</td><td>:</td><td>{{ pesan.pelanggan.alamat or '-' }}</td></tr>
+    <tr><td>No. Telepon</td><td>:</td><td>{{ pesan.pelanggan.no_telepon }}</td></tr>
+    <tr><td>SIM</td><td>:</td><td>SIM {{ pesan.pelanggan.jenis_sim }}</td></tr>
+  </table>
+</div>
+
+<div class="pasal">
+  <h4>DETAIL KENDARAAN & SEWA</h4>
+  <table class="info">
+    <tr><td>Kendaraan</td><td>:</td><td>{{ pesan.armada.nama_mobil }} ({{ pesan.armada.plat_nomor }})</td></tr>
+    <tr><td>Jenis Sewa</td><td>:</td><td>{{ pesan.jenis_sewa|replace('_',' ')|title }}</td></tr>
+    <tr><td>Tanggal Mulai</td><td>:</td><td>{{ pesan.tgl_mulai.strftime('%d %B %Y') }}</td></tr>
+    <tr><td>Tanggal Selesai</td><td>:</td><td>{{ pesan.tgl_selesai.strftime('%d %B %Y') }}</td></tr>
+    <tr><td>Durasi</td><td>:</td><td>{{ pesan.durasi_hari }} hari</td></tr>
+    <tr><td>Total Biaya</td><td>:</td><td><strong>{{ pesan.total_biaya|rupiah }}</strong></td></tr>
+    <tr><td>DP / Uang Muka</td><td>:</td><td>{{ pesan.dp_amount|rupiah }}</td></tr>
+    <tr><td>Sisa Pelunasan</td><td>:</td><td>{{ pesan.sisa_bayar|rupiah }}</td></tr>
+  </table>
+</div>
+
+<div class="pasal">
+  <h4>PASAL 1 — TANGGUNG JAWAB PENYEWA</h4>
+  <ol>
+    <li>Pihak Kedua bertanggung jawab penuh atas kendaraan selama masa sewa.</li>
+    <li>Kerusakan akibat kelalaian ditanggung sepenuhnya oleh Pihak Kedua.</li>
+    <li>Kendaraan wajib dikembalikan dalam kondisi bersih dan tepat waktu.</li>
+    <li>Bahan bakar dikembalikan dalam kondisi penuh sesuai saat penyerahan.</li>
+  </ol>
+</div>
+
+<div class="pasal">
+  <h4>PASAL 2 — LARANGAN</h4>
+  <ol>
+    <li>Dilarang memindahtangankan kendaraan kepada pihak lain.</li>
+    <li>Dilarang menggunakan kendaraan untuk balapan atau kegiatan ilegal.</li>
+    <li>Dilarang membawa kendaraan keluar provinsi tanpa izin tertulis.</li>
+  </ol>
+</div>
+
+<div class="pasal">
+  <h4>PASAL 3 — KETERLAMBATAN</h4>
+  <p>Keterlambatan pengembalian dikenakan denda sebesar 10% per jam dari tarif harian.</p>
+</div>
+
+<p style="margin-top:20px;font-size:11pt;">
+  Demikian surat perjanjian ini dibuat dan ditandatangani oleh kedua belah pihak dalam keadaan sadar
+  dan tanpa paksaan dari pihak manapun.
+</p>
+
+<div class="ttd">
+  <div class="ttd-box">
+    <p>Madiun, {{ pesan.tgl_pesan.strftime('%d %B %Y') }}</p>
+    <p>Pihak Pertama</p>
+    <div class="nama">{{ setting.nama_usaha if setting else 'Luwes Trans & RentCar' }}</div>
+  </div>
+  <div class="ttd-box">
+    <p>Madiun, {{ pesan.tgl_pesan.strftime('%d %B %Y') }}</p>
+    <p>Pihak Kedua / Penyewa</p>
+    <div class="nama">{{ pesan.pelanggan.nama_lengkap }}</div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,98 @@
+{% extends 'base_admin.html' %}
+{% block title %}Pemesanan{% endblock %}
+{% block page_title %}Kelola Pemesanan{% endblock %}
+{% block page_subtitle %}Daftar semua pemesanan masuk{% endblock %}
+
+{% block content %}
+<!-- FILTER & SEARCH -->
+<div class="admin-card mb-4">
+  <div class="admin-card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold mb-1">Cari Kode Booking</label>
+        <input type="text" name="cari" class="form-control form-control-sm"
+               placeholder="Ketik kode booking..." value="{{ cari }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Filter Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">Semua Status</option>
+          {% for s in status_list %}
+          <option value="{{ s }}" {{ 'selected' if status_filter == s }}>{{ s|replace('_',' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-sm w-100" style="background:#1a3a6b;color:#fff;">
+          <i class="bi bi-search me-1"></i>Cari
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TABEL PEMESANAN -->
+<div class="admin-table">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Kode Booking</th><th>Pelanggan</th><th>Kendaraan</th>
+          <th>Tgl Mulai</th><th>Durasi</th><th>Total</th><th>Status</th><th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in daftar %}
+        <tr>
+          <td><code style="font-size:.8rem;">{{ p.kode_booking }}</code></td>
+          <td>
+            <div class="fw-semibold small">{{ p.pelanggan.nama_lengkap }}</div>
+            <div class="text-muted" style="font-size:.75rem;">{{ p.pelanggan.no_telepon }}</div>
+          </td>
+          <td class="small">{{ p.armada.nama_mobil }}</td>
+          <td class="small">{{ p.tgl_mulai|tgl_id }}</td>
+          <td class="small">{{ p.durasi_hari }} hari</td>
+          <td class="small fw-semibold">{{ p.total_biaya|rupiah }}</td>
+          <td>
+            <span class="badge badge-{{ p.status }} px-2 py-1 rounded-pill" style="font-size:.7rem;">
+              {{ p.status|replace('_',' ')|title }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('admin.detail_pemesanan', id=p.id) }}"
+               class="btn btn-sm btn-outline-primary" style="font-size:.75rem;">Detail</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-5">Tidak ada data pemesanan</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <!-- PAGINATION -->
+  {% if pagination and pagination.pages > 1 %}
+  <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top" style="font-size:.8rem;">
+    <span class="text-muted">Halaman {{ pagination.page }} dari {{ pagination.pages }} ({{ pagination.total }} data)</span>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if pagination.has_prev %}
+        <li class="page-item"><a class="page-link" href="?page={{ pagination.prev_num }}&status={{ status_filter }}&cari={{ cari }}">‹</a></li>
+        {% endif %}
+        {% for p in pagination.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+          {% if p %}
+          <li class="page-item {{ 'active' if p == pagination.page }}">
+            <a class="page-link" href="?page={{ p }}&status={{ status_filter }}&cari={{ cari }}">{{ p }}</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ pagination.next_num }}&status={{ status_filter }}&cari={{ cari }}">›</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

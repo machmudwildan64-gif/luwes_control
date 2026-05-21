@@ -1,0 +1,276 @@
+{% extends 'base_public.html' %}
+{% block title %}Beranda{% endblock %}
+{% block meta_desc %}Rental mobil terpercaya di Madiun — armada lengkap, harga bersahabat, dengan atau tanpa sopir.{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section d-flex align-items-center py-5">
+  <div class="container position-relative" style="z-index:1;">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge rounded-pill px-3 py-2 mb-3" style="background:rgba(232,160,32,.15);color:#f5c842;font-size:.75rem;letter-spacing:1.5px;font-weight:700;">
+          RENTAL MOBIL MADIUN TERPERCAYA
+        </span>
+        <h1 class="display-5 fw-bold text-white mb-3" style="line-height:1.15;">
+          Perjalanan Nyaman,<br>
+          <span style="color:var(--accent-light);">Harga Bersahabat</span>
+        </h1>
+        <p class="text-white-50 mb-4" style="font-size:1.05rem;max-width:520px;line-height:1.7;">
+          Sewa mobil harian, mingguan, dan bulanan. Tersedia berbagai pilihan armada
+          dengan sopir berpengalaman maupun lepas kunci.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('public.booking') }}" class="btn btn-accent btn-lg px-4 fw-700">
+            <i class="bi bi-calendar-check me-2"></i>Booking Sekarang
+          </a>
+          <a href="{{ url_for('public.armada') }}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-car-front me-2"></i>Lihat Armada
+          </a>
+        </div>
+        <!-- Stats -->
+        <div class="d-flex flex-wrap gap-4 mt-4 pt-2">
+          <div>
+            <div class="fw-700 fs-4 text-white">{{ armada_unggulan|length }}+</div>
+            <div class="text-white-50" style="font-size:.8rem;">Unit Armada</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,.2);padding-left:1rem;">
+            <div class="fw-700 fs-4 text-white">24 Jam</div>
+            <div class="text-white-50" style="font-size:.8rem;">Siap Melayani</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,.2);padding-left:1rem;">
+            <div class="fw-700 fs-4 text-white">100%</div>
+            <div class="text-white-50" style="font-size:.8rem;">Terpercaya</div>
+          </div>
+        </div>
+      </div>
+      <!-- Cek Booking Card -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-lg rounded-3 p-4">
+          <h5 class="fw-700 mb-3" style="color:var(--primary);">
+            <i class="bi bi-search me-2 text-accent"></i>Cek Status Booking
+          </h5>
+          <form action="{{ url_for('public.cek_booking') }}" method="GET">
+            <div class="mb-3">
+              <label class="form-label fw-600 small">Kode Booking</label>
+              <input type="text" name="kode" class="form-control form-control-lg"
+                     placeholder="Contoh: LT-20241201-ABC12" style="text-transform:uppercase;">
+            </div>
+            <button type="submit" class="btn btn-primary-custom w-100 py-2 fw-600">
+              <i class="bi bi-search me-2"></i>Cek Sekarang
+            </button>
+          </form>
+          <hr class="my-3">
+          <p class="text-muted small mb-0 text-center">
+            Belum punya booking? <a href="{{ url_for('public.booking') }}" class="fw-600" style="color:var(--primary);">Booking sekarang</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KEUNGGULAN -->
+<section class="py-5" style="background:var(--gray-soft);">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-3 col-sm-6">
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-3 p-3 flex-shrink-0" style="background:rgba(26,58,107,.1);">
+            <i class="bi bi-shield-check fs-4" style="color:var(--primary);"></i>
+          </div>
+          <div>
+            <h6 class="fw-700 mb-1">Armada Terawat</h6>
+            <p class="text-muted small mb-0">Semua kendaraan dicek rutin sebelum digunakan</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-3 p-3 flex-shrink-0" style="background:rgba(232,160,32,.1);">
+            <i class="bi bi-person-check fs-4" style="color:var(--accent);"></i>
+          </div>
+          <div>
+            <h6 class="fw-700 mb-1">Sopir Profesional</h6>
+            <p class="text-muted small mb-0">Berpengalaman, ramah, dan hafal rute Madiun</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-3 p-3 flex-shrink-0" style="background:rgba(26,58,107,.1);">
+            <i class="bi bi-clock-history fs-4" style="color:var(--primary);"></i>
+          </div>
+          <div>
+            <h6 class="fw-700 mb-1">Siap 24 Jam</h6>
+            <p class="text-muted small mb-0">Layanan booking dan bantuan tersedia kapan saja</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-3 p-3 flex-shrink-0" style="background:rgba(232,160,32,.1);">
+            <i class="bi bi-tag-fill fs-4" style="color:var(--accent);"></i>
+          </div>
+          <div>
+            <h6 class="fw-700 mb-1">Harga Transparan</h6>
+            <p class="text-muted small mb-0">Tidak ada biaya tersembunyi, tarif jelas di awal</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARMADA UNGGULAN -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label mb-2">Pilihan Kendaraan</div>
+      <h2 class="section-title">Armada Unggulan Kami</h2>
+      <hr class="divider-accent mx-auto mt-3">
+    </div>
+    <div class="row g-4">
+      {% for mob in armada_unggulan %}
+      <div class="col-lg-3 col-md-6">
+        <div class="card card-armada h-100">
+          {% if mob.foto_utama %}
+          <img src="{{ url_for('public.serve_upload_publik', filename=mob.foto_utama) }}"
+               class="card-img-top" alt="{{ mob.nama_mobil }}">
+          {% else %}
+          <div class="card-img-top d-flex align-items-center justify-content-center"
+               style="height:200px;background:#f1f5f9;">
+            <i class="bi bi-car-front" style="font-size:4rem;color:#cbd5e1;"></i>
+          </div>
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h6 class="fw-700 mb-0">{{ mob.nama_mobil }}</h6>
+              <span class="badge badge-{{ mob.status }} rounded-pill">{{ mob.status|title }}</span>
+            </div>
+            <p class="text-muted small mb-2">
+              <i class="bi bi-people me-1"></i>{{ mob.kapasitas }} orang &nbsp;|&nbsp;
+              <i class="bi bi-gear me-1"></i>{{ mob.transmisi }}
+            </p>
+            <p class="text-muted small mb-3">
+              {% if mob.dengan_sopir %}<span class="badge bg-light text-dark border me-1">Dengan Sopir</span>{% endif %}
+              {% if mob.tanpa_sopir %}<span class="badge bg-light text-dark border">Lepas Kunci</span>{% endif %}
+            </p>
+            <div class="mt-auto">
+              <div class="text-accent fw-700 fs-5 mb-3">{{ mob.tarif_harian|rupiah }}<span class="text-muted fw-400 fs-6">/hari</span></div>
+              <a href="{{ url_for('public.detail_armada', id=mob.id) }}" class="btn btn-primary-custom w-100 btn-sm py-2">
+                Lihat Detail & Booking
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12 text-center text-muted py-5">
+        <i class="bi bi-car-front display-4 d-block mb-3"></i>
+        Armada sedang diperbarui. Hubungi kami langsung.
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('public.armada') }}" class="btn btn-outline-primary fw-600">
+        Lihat Semua Armada <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CARA BOOKING -->
+<section class="py-5" style="background:var(--gray-soft);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label mb-2">Mudah & Cepat</div>
+      <h2 class="section-title">Cara Booking</h2>
+      <hr class="divider-accent mx-auto mt-3">
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% set steps = [
+        ('1','bi-car-front','Pilih Armada','Lihat katalog kendaraan dan pilih yang sesuai kebutuhan'),
+        ('2','bi-form','Isi Form Booking','Lengkapi data diri, tanggal sewa, dan upload KTP/SIM'),
+        ('3','bi-whatsapp','Konfirmasi Admin','Admin akan menghubungi untuk konfirmasi pesanan Anda'),
+        ('4','bi-bank','Bayar DP','Transfer DP sesuai ketentuan dan upload bukti pembayaran'),
+        ('5','bi-car-front-fill','Kendaraan Siap','Kendaraan siap antar sesuai waktu dan lokasi yang disepakati')
+      ] %}
+      {% for no, icon, judul, desc in steps %}
+      <div class="col-md-4 col-sm-6">
+        <div class="d-flex gap-3 align-items-start">
+          <div class="step-circle flex-shrink-0">{{ no }}</div>
+          <div>
+            <h6 class="fw-700 mb-1">{{ judul }}</h6>
+            <p class="text-muted small mb-0">{{ desc }}</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a href="{{ url_for('public.booking') }}" class="btn btn-accent btn-lg px-5 fw-700">
+        <i class="bi bi-calendar-plus me-2"></i>Mulai Booking
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONI -->
+{% if testimoni_list %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label mb-2">Kata Pelanggan</div>
+      <h2 class="section-title">Testimoni</h2>
+      <hr class="divider-accent mx-auto mt-3">
+    </div>
+    <div class="row g-4">
+      {% for t in testimoni_list %}
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100 p-4">
+          <div class="d-flex gap-1 mb-3">
+            {% for i in range(1, 6) %}
+              <i class="bi bi-star{{ '-fill' if i <= t.rating else '' }}" style="color:{{ '#f59e0b' if i <= t.rating else '#d1d5db' }};font-size:.9rem;"></i>
+            {% endfor %}
+          </div>
+          <p class="text-muted small mb-3" style="line-height:1.7;">
+            "{{ t.komentar or 'Pelayanan sangat memuaskan.' }}"
+          </p>
+          <div class="d-flex align-items-center gap-2 mt-auto">
+            <div style="width:36px;height:36px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.8rem;flex-shrink:0;">
+              {{ t.pelanggan.nama_lengkap[:2].upper() }}
+            </div>
+            <div>
+              <div class="fw-600 small">{{ t.pelanggan.nama_lengkap }}</div>
+              <div class="text-muted" style="font-size:.75rem;">{{ t.created_at|tgl_id }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('public.testimoni') }}" class="btn btn-outline-primary">Lihat Semua Testimoni</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- PETA LOKASI -->
+{% if pengaturan_global and pengaturan_global.maps_embed %}
+<section class="py-5" style="background:var(--gray-soft);">
+  <div class="container">
+    <div class="text-center mb-4">
+      <div class="section-label mb-2">Lokasi Kami</div>
+      <h2 class="section-title">Temukan Kami</h2>
+      <hr class="divider-accent mx-auto mt-3">
+    </div>
+    <div class="rounded-3 overflow-hidden shadow-sm" style="height:380px;">
+      {{ pengaturan_global.maps_embed|safe }}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

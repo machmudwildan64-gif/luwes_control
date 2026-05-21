@@ -1,0 +1,199 @@
+{% extends 'base_public.html' %}
+{% block title %}Cek Booking{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+  <div class="container">
+    <nav><ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('public.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active">Cek Booking</li>
+    </ol></nav>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <h3 class="fw-700 text-center mb-2" style="color:var(--primary);">Cek Status Pesanan</h3>
+        <p class="text-muted text-center mb-4">Masukkan kode booking yang Anda terima saat pemesanan.</p>
+
+        <form method="GET" class="mb-4">
+          <div class="input-group input-group-lg shadow-sm">
+            <input type="text" name="kode" class="form-control border-end-0"
+                   placeholder="Masukkan kode booking..." value="{{ kode }}"
+                   style="text-transform:uppercase;" required>
+            <button type="submit" class="btn btn-primary-custom px-4">
+              <i class="bi bi-search me-1"></i>Cek
+            </button>
+          </div>
+        </form>
+
+        {% if pemesanan %}
+        {% set badge_map = {
+          'menunggu': 'warning',
+          'dikonfirmasi': 'info',
+          'dp_dibayar': 'primary',
+          'aktif': 'success',
+          'selesai': 'secondary',
+          'dibatalkan': 'danger',
+          'ditolak': 'danger'
+        } %}
+        <div class="card border-0 shadow rounded-3 overflow-hidden">
+          <!-- HEADER -->
+          <div class="p-4" style="background:var(--primary);">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="text-white-50 small mb-1">Kode Booking</div>
+                <h4 class="text-white fw-700 mb-0">{{ pemesanan.kode_booking }}</h4>
+              </div>
+              <span class="badge bg-{{ badge_map.get(pemesanan.status, 'secondary') }} fs-6 px-3 py-2">
+                {{ pemesanan.status|replace('_',' ')|title }}
+              </span>
+            </div>
+          </div>
+
+          <!-- DETAIL -->
+          <div class="p-4">
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <div class="text-muted small">Nama Penyewa</div>
+                <div class="fw-600">{{ pemesanan.pelanggan.nama_lengkap }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">No. Telepon</div>
+                <div class="fw-600">{{ pemesanan.pelanggan.no_telepon }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Kendaraan</div>
+                <div class="fw-600">{{ pemesanan.armada.nama_mobil }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Jenis Sewa</div>
+                <div class="fw-600">{{ pemesanan.jenis_sewa|replace('_',' ')|title }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Tanggal Mulai</div>
+                <div class="fw-600">{{ pemesanan.tgl_mulai|tgl_id }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Tanggal Selesai</div>
+                <div class="fw-600">{{ pemesanan.tgl_selesai|tgl_id }}</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Durasi</div>
+                <div class="fw-600">{{ pemesanan.durasi_hari }} hari</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Total Biaya</div>
+                <div class="fw-700 text-accent">{{ pemesanan.total_biaya|rupiah }}</div>
+              </div>
+            </div>
+
+            <!-- BIAYA -->
+            <div class="rounded-3 p-3 mb-3" style="background:var(--gray-soft);">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">DP</span>
+                <span class="fw-600">{{ pemesanan.dp_amount|rupiah }}</span>
+              </div>
+              <div class="d-flex justify-content-between small">
+                <span class="text-muted">Sisa Bayar</span>
+                <span class="fw-600">{{ pemesanan.sisa_bayar|rupiah }}</span>
+              </div>
+            </div>
+
+            <!-- CATATAN ADMIN -->
+            {% if pemesanan.catatan_admin %}
+            <div class="alert alert-info small py-2 mb-3">
+              <i class="bi bi-info-circle me-1"></i>
+              <strong>Info dari admin:</strong> {{ pemesanan.catatan_admin }}
+            </div>
+            {% endif %}
+
+            <!-- TIMELINE STATUS -->
+            <div class="mb-3">
+              <div class="text-muted small fw-600 mb-2">Progress Pesanan</div>
+              {% set urutan = ['menunggu','dikonfirmasi','dp_dibayar','aktif','selesai'] %}
+              {% set idx_skrg = urutan.index(pemesanan.status) if pemesanan.status in urutan else -1 %}
+              <div class="d-flex align-items-center gap-1">
+                {% for s in urutan %}
+                {% set idx = loop.index0 %}
+                <div class="flex-fill text-center" style="font-size:.65rem;">
+                  <div class="rounded-circle mx-auto mb-1 d-flex align-items-center justify-content-center"
+                       style="width:28px;height:28px;background:{{ '#1a3a6b' if idx <= idx_skrg else '#e5e7eb' }};color:{{ '#fff' if idx <= idx_skrg else '#9ca3af' }};">
+                    {% if idx < idx_skrg %}<i class="bi bi-check-lg"></i>
+                    {% elif idx == idx_skrg %}<i class="bi bi-circle-fill" style="font-size:.4rem;"></i>
+                    {% else %}<i class="bi bi-circle" style="font-size:.6rem;"></i>{% endif %}
+                  </div>
+                  <div style="color:{{ '#1a3a6b' if idx <= idx_skrg else '#9ca3af' }};font-weight:{{ '600' if idx == idx_skrg else '400' }};">
+                    {{ s|replace('_',' ')|title }}
+                  </div>
+                </div>
+                {% if not loop.last %}
+                <div style="flex:0 0 12px;height:2px;background:{{ '#1a3a6b' if loop.index0 < idx_skrg else '#e5e7eb' }};margin-bottom:18px;"></div>
+                {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- TOMBOL AKSI -->
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              {% if pemesanan.status == 'dikonfirmasi' %}
+              <a href="{{ url_for('public.bayar', id_pemesanan=pemesanan.id) }}"
+                 class="btn btn-accent fw-600">
+                <i class="bi bi-bank me-1"></i>Bayar DP Sekarang
+              </a>
+              {% endif %}
+              {% if pemesanan.status == 'aktif' %}
+              <a href="{{ url_for('public.lunas', id_pemesanan=pemesanan.id) }}"
+                 class="btn btn-success fw-600">
+                <i class="bi bi-check-circle me-1"></i>Upload Pelunasan
+              </a>
+              {% endif %}
+              {% if pemesanan.status == 'selesai' %}
+              <a href="{{ url_for('public.testimoni') }}"
+                 class="btn btn-outline-primary fw-600">
+                <i class="bi bi-star me-1"></i>Beri Ulasan
+              </a>
+              {% endif %}
+              {% if pemesanan.status in ['menunggu','dikonfirmasi'] %}
+              <button type="button" class="btn btn-outline-danger fw-600"
+                      data-bs-toggle="modal" data-bs-target="#modalBatal">
+                <i class="bi bi-x-circle me-1"></i>Batalkan
+              </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- MODAL BATAL -->
+        <div class="modal fade" id="modalBatal" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-3">
+              <div class="modal-header border-0">
+                <h5 class="modal-title fw-700">Batalkan Pesanan?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <p class="text-muted">Apakah Anda yakin ingin membatalkan pesanan <strong>{{ pemesanan.kode_booking }}</strong>?</p>
+                <form method="POST" action="{{ url_for('public.batal_pemesanan', id_pemesanan=pemesanan.id) }}">
+                  <div class="mb-3">
+                    <label class="form-label small fw-600">Alasan Pembatalan</label>
+                    <textarea name="alasan" class="form-control" rows="2" placeholder="Opsional"></textarea>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger fw-600 flex-fill">Ya, Batalkan</button>
+                    <button type="button" class="btn btn-outline-secondary fw-600 flex-fill" data-bs-dismiss="modal">Tidak</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
